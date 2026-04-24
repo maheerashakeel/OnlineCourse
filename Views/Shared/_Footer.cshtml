@@ -1,0 +1,83 @@
+﻿<footer class="bg-dark text-light mt-5 pt-5 pb-4">
+    <div class="container">
+        <div class="row g-5">
+            <!-- Column 1: Brand -->
+            <div class="col-lg-5 col-md-12">
+                <h2 class="text-warning mb-4">
+                    <i class="bi bi-mortarboard-fill me-2"></i>LearnHub
+                </h2>
+                <p class="text-light opacity-75 small lh-base" style="line-height: 1.8;">
+                    Pakistan's #1 online learning platform. Empowering students with 
+                    practical skills and expert instruction for career success.
+                </p>
+                <div class="d-flex gap-3 mt-4">
+                    <a href="#" class="text-light opacity-50 hover-opacity-100 transition">
+                        <i class="bi bi-facebook fs-5"></i>
+                    </a>
+                    <a href="#" class="text-light opacity-50 hover-opacity-100 transition">
+                        <i class="bi bi-twitter-x fs-5"></i>
+                    </a>
+                    <a href="#" class="text-light opacity-50 hover-opacity-100 transition">
+                        <i class="bi bi-linkedin fs-5"></i>
+                    </a>
+                    <a href="#" class="text-light opacity-50 hover-opacity-100 transition">
+                        <i class="bi bi-instagram fs-5"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Column 2: Quick Links -->
+            <div class="col-lg-3 col-md-6">
+                <h5 class="text-warning mb-4">Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-3">
+                        <i class="bi bi-arrow-right-short text-warning me-2"></i>
+                        <a asp-controller="Home" asp-action="Index" class="text-light text-decoration-none opacity-75 hover-opacity-100 transition">Home</a>
+                    </li>
+                    <li class="mb-3">
+                        <i class="bi bi-arrow-right-short text-warning me-2"></i>
+                        <a asp-controller="Course" asp-action="Index" class="text-light text-decoration-none opacity-75 hover-opacity-100 transition">Courses</a>
+                    </li>
+                    <li class="mb-3">
+                        <i class="bi bi-arrow-right-short text-warning me-2"></i>
+                        <a asp-controller="Contact" asp-action="Index" class="text-light text-decoration-none opacity-75 hover-opacity-100 transition">Contact</a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Column 3: Contact -->
+            <div class="col-lg-4 col-md-6">
+                <h5 class="text-warning mb-4">Contact Us</h5>
+                <div class="mb-3">
+                    <i class="bi bi-envelope-fill text-warning me-3"></i>
+                    <a href="mailto:info@learnhub.com" class="text-light text-decoration-none">info@learnhub.com</a>
+                </div>
+                <div class="mb-3">
+                    <i class="bi bi-telephone-fill text-warning me-3"></i>
+                    <a href="tel:+923001234567" class="text-light text-decoration-none">+92 300 1234567</a>
+                </div>
+                <div>
+                    <i class="bi bi-clock-fill text-warning me-3"></i>
+                    <span class="text-light">Mon - Fri: 9AM - 6PM</span>
+                </div>
+            </div>
+        </div>
+
+        <hr class="border-secondary mt-5 mb-4">
+
+        <div class="text-center">
+            <p class="text-light opacity-50 small mb-0">
+                &copy; @DateTime.Now.Year LearnHub. All rights reserved.
+            </p>
+        </div>
+    </div>
+</footer>
+
+<style>
+    .transition {
+        transition: all 0.3s ease;
+    }
+    .hover-opacity-100:hover {
+        opacity: 1 !important;
+    }
+</style>

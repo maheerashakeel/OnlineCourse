@@ -1,0 +1,113 @@
+﻿@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<h2 class="fw-bold mb-4">
+    <i class="bi bi-speedometer2 text-danger me-2"></i>Admin Dashboard
+</h2>
+
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-start border-4 border-primary shadow-sm p-3 text-center">
+            <div class="display-5 fw-bold text-primary">@Model.TotalCourses</div>
+            <div class="text-muted">Total Courses</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-start border-4 border-success shadow-sm p-3 text-center">
+            <div class="display-5 fw-bold text-success">@Model.TotalUsers</div>
+            <div class="text-muted">Total Users</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-start border-4 border-warning shadow-sm p-3 text-center">
+            <div class="display-5 fw-bold text-warning">@Model.TotalEnrollments</div>
+            <div class="text-muted">Total Enrollments</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-start border-4 border-info shadow-sm p-3 text-center">
+            <div class="display-5 fw-bold text-info">@Model.UnreadMessages</div>
+            <div class="text-muted">Unread Messages</div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card shadow-sm p-3 mb-4">
+    <h5 class="mb-3">Quick Actions</h5>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="CreateCourse" class="btn btn-success">
+            <i class="bi bi-plus-circle me-1"></i>New Course
+        </a>
+        <a asp-action="Courses" class="btn btn-outline-primary">
+            <i class="bi bi-collection me-1"></i>All Courses
+        </a>
+        <a asp-action="Users" class="btn btn-outline-secondary">
+            <i class="bi bi-people me-1"></i>Users
+        </a>
+        <a asp-action="Enrollments" class="btn btn-outline-warning">
+            <i class="bi bi-bookmark me-1"></i>Enrollments
+        </a>
+        <a asp-action="Messages" class="btn btn-outline-info">
+            <i class="bi bi-envelope me-1"></i>Messages
+            @if (Model.UnreadMessages > 0)
+            {
+                <span class="badge bg-danger ms-1">@Model.UnreadMessages</span>
+            }
+        </a>
+    </div>
+</div>
+
+<!-- Recent Courses & Enrollments -->
+<div class="row">
+    <div class="col-md-5 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between">
+                <h5 class="mb-0">Recent Courses</h5>
+                <a asp-action="Courses" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var c in Model.RecentCourses)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold small">@c.Title</div>
+                            <small class="text-muted">@c.Category?.Name • @c.Instructor</small>
+                        </div>
+                        <span class="badge @(c.Price == 0 ? "bg-success" : "bg-primary")">
+                            @(c.Price == 0 ? "Free" : $"Rs.{c.Price}")
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-7 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between">
+                <h5 class="mb-0">Recent Enrollments</h5>
+                <a asp-action="Enrollments" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 small">
+                    <thead class="table-light">
+                        <tr><th>User</th><th>Course</th><th>Date</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var e in Model.RecentEnrollments)
+                        {
+                            <tr>
+                                <td>@e.User.FullName</td>
+                                <td>@e.Course.Title</td>
+                                <td>@e.EnrolledAt.ToString("dd MMM")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

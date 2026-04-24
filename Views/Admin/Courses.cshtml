@@ -1,0 +1,84 @@
+﻿@model List<OnlineCourse.Models.Course>
+@{
+    ViewData["Title"] = "Manage Courses";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-collection text-primary me-2"></i>Manage Courses</h2>
+    <a asp-action="CreateCourse" class="btn btn-success">
+        <i class="bi bi-plus-circle me-1"></i>Add New Course
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Instructor</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Featured</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var course in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>@course.Title</strong>
+                            @if (!string.IsNullOrEmpty(course.Duration))
+                            {
+                                <div class="text-muted small"><i class="bi bi-clock me-1"></i>@course.Duration</div>
+                            }
+                        </td>
+                        <td>@course.Category?.Name</td>
+                        <td>@course.Instructor</td>
+                        <td>
+                            @if (course.Price == 0)
+                            {
+                                <span class="badge bg-success">FREE</span>
+                            }
+                            else
+                            {
+                                <span class="fw-bold">Rs. @course.Price</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="badge @(course.IsActive ? "bg-success" : "bg-secondary")">
+                                @(course.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </td>
+                        <td>
+                            @if (course.IsFeatured)
+                            {
+                                <i class="bi bi-star-fill text-warning"></i>
+                            }
+                            else
+                            {
+                                <i class="bi bi-star text-muted"></i>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="EditCourse" asp-route-id="@course.Id"
+                               class="btn btn-sm btn-outline-primary me-1">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form asp-action="DeleteCourse" asp-route-id="@course.Id" method="post"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Do you want to delete this course?')">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

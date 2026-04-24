@@ -1,0 +1,187 @@
+﻿@model OnlineCourse.Models.Course
+@{
+    ViewData["Title"] = Model.Title;
+    bool isEnrolled = ViewBag.IsEnrolled;
+    int enrollCount = ViewBag.EnrollmentCount;
+}
+
+<div class="row">
+    <!-- Main Content -->
+    <div class="col-md-8">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Course" asp-action="Index">Courses</a></li>
+                <li class="breadcrumb-item active">@Model.Title</li>
+            </ol>
+        </nav>
+
+        <!-- Course Image -->
+        @if (!string.IsNullOrEmpty(Model.ImagePath))
+        {
+            <img src="@Model.ImagePath" alt="@Model.Title"
+                 class="img-fluid rounded-3 mb-4 w-100" style="max-height: 350px; object-fit:cover;" />
+        }
+        else
+        {
+            <div class="bg-light rounded-3 mb-4 d-flex align-items-center justify-content-center" style="height: 250px;">
+                <i class="bi bi-image display-1 text-muted"></i>
+            </div>
+        }
+
+        <!-- Title & Info -->
+        <span class="badge bg-primary mb-2">@Model.Category?.Name</span>
+        <h1 class="fw-bold mb-3">@Model.Title</h1>
+        <p class="text-muted">@Model.ShortDescription</p>
+
+        <!-- Meta Info -->
+        <div class="d-flex flex-wrap gap-3 mb-4 p-3 bg-light rounded-3">
+            <span><i class="bi bi-person-fill text-primary me-1"></i><strong>Instructor:</strong> @Model.Instructor</span>
+            @if (!string.IsNullOrEmpty(Model.Duration))
+            {
+                <span><i class="bi bi-clock-fill text-warning me-1"></i><strong>Duration:</strong> @Model.Duration</span>
+            }
+            <span><i class="bi bi-people-fill text-success me-1"></i><strong>Enrolled:</strong> @enrollCount students</span>
+            <span><i class="bi bi-calendar3 text-info me-1"></i>@Model.CreatedAt.ToString("MMM yyyy")</span>
+        </div>
+
+        <!-- Description -->
+        <div class="card mb-4 p-4">
+            <h4 class="fw-bold mb-3">About the Course</h4>
+            <p style="white-space: pre-line;">@Model.Description</p>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-md-4">
+        <div class="card shadow-sm sticky-top" style="top: 80px;">
+            <div class="card-body text-center">
+                <!-- Price -->
+                <div class="mb-3">
+                    @if (Model.Price == 0)
+                    {
+                        <span class="display-6 fw-bold text-success">FREE</span>
+                        <p class="text-muted small">No payment required</p>
+                    }
+                    else
+                    {
+                        <span class="display-6 fw-bold text-primary">Rs. @Model.Price</span>
+                        <p class="text-muted small">One-time payment • Lifetime access</p>
+                    }
+                </div>
+
+                <!-- Enroll Button -->
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    @if (isEnrolled)
+                    {
+                        <div class="alert alert-success py-2">
+                            <i class="bi bi-check-circle-fill me-2"></i>You are enrolled!
+                        </div>
+                        <a asp-controller="Enrollment" asp-action="MyCourses"
+                           class="btn btn-success w-100">
+                            <i class="bi bi-collection-play me-1"></i>View My Courses
+                        </a>
+                    }
+                    else
+                    {
+                        @if (Model.Price == 0)
+                        {
+                            <!-- Free Course - AJAX Enroll Button -->
+                            <button id="enrollBtn" class="btn btn-primary w-100 btn-lg fw-bold"
+                                    data-course-id="@Model.Id"
+                                    data-is-free="true">
+                                <i class="bi bi-plus-circle me-2"></i>Enroll for Free
+                            </button>
+                        }
+                        else
+                        {
+                            <!-- Paid Course - Redirect to Payment -->
+                            <form asp-controller="Enrollment" asp-action="Enroll" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="courseId" value="@Model.Id" />
+                                <button type="submit" class="btn btn-primary w-100 btn-lg fw-bold">
+                                    <i class="bi bi-credit-card me-2"></i>Enroll Now - Rs. @Model.Price
+                                </button>
+                            </form>
+                        }
+                        <div id="enrollMsg" class="mt-2"></div>
+                    }
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login"
+                       asp-route-returnUrl="@Context.Request.Path"
+                       class="btn btn-primary w-100 btn-lg fw-bold">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login to Enroll
+                    </a>
+                }
+
+                <hr />
+
+                <!-- Course Features -->
+                <ul class="list-unstyled text-start">
+                    <li class="mb-2"><i class="bi bi-infinity text-success me-2"></i>Lifetime access</li>
+                    <li class="mb-2"><i class="bi bi-phone text-success me-2"></i>Mobile + Desktop</li>
+                    <li class="mb-2"><i class="bi bi-award text-success me-2"></i>Completion certificate</li>
+                    <li><i class="bi bi-clock-history text-success me-2"></i>@(Model.Duration ?? "Self-paced")</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // AJAX Enrollment - Only for free courses
+        $('#enrollBtn').click(function () {
+            const btn = $(this);
+            const courseId = btn.data('course-id');
+
+            btn.prop('disabled', true).html(
+                '<span class="spinner-border spinner-border-sm me-2"></span>Enrolling...');
+
+            $.ajax({
+                url: '/Enrollment/EnrollAjax',
+                type: 'POST',
+                data: {
+                    courseId: courseId,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function (response) {
+                    if (response.success) {
+                        btn.removeClass('btn-primary')
+                           .addClass('btn-success')
+                           .html('<i class="bi bi-check-circle me-2"></i>Enrolled!');
+                        $('#enrollMsg').html(
+                            '<div class="alert alert-success py-2 mt-2">' +
+                            '<i class="bi bi-check-circle-fill me-1"></i>' +
+                            response.message + '</div>');
+                        setTimeout(function() {
+                            location.reload();
+                        }, 2000);
+                    } else {
+                        btn.prop('disabled', false)
+                           .html('<i class="bi bi-plus-circle me-2"></i>Enroll for Free');
+                        $('#enrollMsg').html(
+                            '<div class="alert alert-warning py-2 mt-2">' +
+                            response.message + '</div>');
+                    }
+                },
+                error: function () {
+                    btn.prop('disabled', false).html('<i class="bi bi-plus-circle me-2"></i>Enroll for Free');
+                    $('#enrollMsg').html(
+                        '<div class="alert alert-danger py-2 mt-2">' +
+                        'An error occurred. Please try again.</div>');
+                }
+            });
+        });
+        
+        // Auto-hide alerts after 5 seconds
+        setTimeout(function() {
+            $('.alert').fadeOut('slow');
+        }, 5000);
+    </script>
+    @Html.AntiForgeryToken()
+}

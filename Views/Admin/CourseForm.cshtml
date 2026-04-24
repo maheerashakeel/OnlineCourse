@@ -1,0 +1,120 @@
+﻿@model CourseFormViewModel
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Add New Course" : "Edit Course";
+    bool isEdit = Model.Id > 0;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">
+        <i class="bi bi-@(isEdit ? "pencil" : "plus-circle") text-primary me-2"></i>
+        @ViewData["Title"]
+    </h2>
+    <a asp-action="Courses" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+</div>
+
+<div class="card shadow-sm p-4">
+    <form asp-action="@(isEdit ? "EditCourse" : "CreateCourse")" method="post"
+          enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3">
+            <!-- Title -->
+            <div class="col-md-8">
+                <label asp-for="Title" class="form-label fw-semibold">Course Title *</label>
+                <input asp-for="Title" class="form-control" placeholder="e.g. Python for Beginners" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+
+            <!-- Category -->
+            <div class="col-md-4">
+                <label asp-for="CategoryId" class="form-label fw-semibold">Category *</label>
+                <select asp-for="CategoryId" class="form-select">
+                    <option value="">-- Select Category --</option>
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <option value="@cat.Id">@cat.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger small"></span>
+            </div>
+
+            <!-- Short Description -->
+            <div class="col-12">
+                <label asp-for="ShortDescription" class="form-label fw-semibold">Short Description</label>
+                <input asp-for="ShortDescription" class="form-control"
+                       placeholder="Brief summary of the course" />
+            </div>
+
+            <!-- Full Description -->
+            <div class="col-12">
+                <label asp-for="Description" class="form-label fw-semibold">Full Description *</label>
+                <textarea asp-for="Description" class="form-control" rows="5"
+                          placeholder="Write complete course details..."></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <!-- Instructor -->
+            <div class="col-md-6">
+                <label asp-for="Instructor" class="form-label fw-semibold">Instructor *</label>
+                <input asp-for="Instructor" class="form-control" placeholder="Instructor name" />
+                <span asp-validation-for="Instructor" class="text-danger small"></span>
+            </div>
+
+            <!-- Duration -->
+            <div class="col-md-3">
+                <label asp-for="Duration" class="form-label fw-semibold">Duration</label>
+                <input asp-for="Duration" class="form-control" placeholder="e.g. 10 hours" />
+            </div>
+
+            <!-- Price -->
+            <div class="col-md-3">
+                <label asp-for="Price" class="form-label fw-semibold">Price (Rs.)</label>
+                <input asp-for="Price" type="number" class="form-control"
+                       step="0.01" min="0" placeholder="0 = Free" />
+                <span asp-validation-for="Price" class="text-danger small"></span>
+            </div>
+
+            <!-- Image Upload -->
+            <div class="col-12">
+                <label asp-for="ImageFile" class="form-label fw-semibold">Course Image</label>
+                @if (!string.IsNullOrEmpty(Model.ExistingImagePath))
+                {
+                    <div class="mb-2">
+                        <img src="@Model.ExistingImagePath" alt="Current image"
+                             style="height:120px; object-fit:cover; border-radius:8px;" />
+                        <small class="text-muted d-block mt-1">Current image (will remain if no new image uploaded)</small>
+                    </div>
+                }
+                <input asp-for="ImageFile" type="file" class="form-control"
+                       accept="image/*" />
+            </div>
+
+            <!-- Checkboxes -->
+            <div class="col-md-6">
+                <div class="form-check form-switch">
+                    <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                    <label asp-for="IsActive" class="form-check-label fw-semibold">
+                        <i class="bi bi-toggle-on text-success me-1"></i>Active Course
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-check form-switch">
+                    <input asp-for="IsFeatured" class="form-check-input" type="checkbox" />
+                    <label asp-for="IsFeatured" class="form-check-label fw-semibold">
+                        <i class="bi bi-star-fill text-warning me-1"></i>Featured (Show on homepage)
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-5 py-2 fw-bold">
+                <i class="bi bi-save me-2"></i>@(isEdit ? "Update" : "Add Course")
+            </button>
+            <a asp-action="Courses" class="btn btn-outline-secondary px-4">Cancel</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,47 @@
+﻿@model OnlineCourse.Models.Course
+
+<div class="col-md-4 mb-4">
+    <div class="card h-100 course-card shadow-sm">
+        @if (!string.IsNullOrEmpty(Model.ImagePath))
+        {
+            <img src="@Model.ImagePath" class="card-img-top" alt="@Model.Title"
+                 style="height:180px; object-fit:cover;" />
+        }
+        else
+        {
+            <div class="card-img-top d-flex align-items-center justify-content-center bg-light"
+                 style="height:180px;">
+                <i class="bi bi-play-circle-fill display-3 text-primary opacity-50"></i>
+            </div>
+        }
+
+        <div class="card-body">
+            <span class="badge bg-primary mb-2">@Model.Category?.Name</span>
+            <h5 class="card-title fw-bold">@Model.Title</h5>
+            <p class="card-text text-muted small">@Model.ShortDescription</p>
+        </div>
+
+        <div class="card-footer bg-white border-0">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <i class="bi bi-person-fill text-muted me-1"></i>
+                    <small class="text-muted">@Model.Instructor</small>
+                </div>
+                <div>
+                    @if (Model.Price == 0)
+                    {
+                        <span class="badge bg-success fs-6">FREE</span>
+                    }
+                    else
+                    {
+                        <span class="fw-bold text-primary">Rs. @Model.Price</span>
+                    }
+                </div>
+            </div>
+            <a asp-controller="Course" asp-action="Details" asp-route-id="@Model.Id"
+               class="btn btn-outline-primary btn-sm w-100 mt-2">
+                View Details
+            </a>
+        </div>
+    </div>
+</div>

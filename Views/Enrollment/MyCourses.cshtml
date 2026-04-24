@@ -1,0 +1,68 @@
+﻿
+@model List<OnlineCourse.Models.Enrollment>
+@{
+    ViewData["Title"] = "My Courses";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">
+        <i class="bi bi-bookmark-fill text-primary me-2"></i>My Courses
+    </h2>
+    <a asp-controller="Course" asp-action="Index" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>Find New Course
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <i class="bi bi-bookmark display-1 text-muted"></i>
+        <h4 class="text-muted mt-3">No courses enrolled yet</h4>
+        <a asp-controller="Course" asp-action="Index" class="btn btn-primary btn-lg mt-3">
+            Browse Courses
+        </a>
+    </div>
+}
+else
+{
+    <div class="row">
+        @foreach (var enrollment in Model)
+        {
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrEmpty(enrollment.Course.ImagePath))
+                    {
+                        <img src="@enrollment.Course.ImagePath" alt="@enrollment.Course.Title"
+                             class="card-img-top" style="height:150px; object-fit:cover;" />
+                    }
+                    <div class="card-body">
+                        <span class="badge bg-primary mb-2">@enrollment.Course.Category?.Name</span>
+                        <h5 class="card-title fw-bold">@enrollment.Course.Title</h5>
+                        <p class="text-muted small">
+                            <i class="bi bi-person me-1"></i>@enrollment.Course.Instructor
+                        </p>
+                        <p class="text-muted small">
+                            <i class="bi bi-calendar3 me-1"></i>
+                            Enrolled: @enrollment.EnrolledAt.ToString("dd MMM yyyy")
+                        </p>
+                    </div>
+                    <div class="card-footer bg-white border-0 d-flex gap-2">
+                        <a asp-controller="Course" asp-action="Details"
+                           asp-route-id="@enrollment.CourseId"
+                           class="btn btn-outline-primary btn-sm flex-fill">
+                            <i class="bi bi-play-fill me-1"></i>Open Course
+                        </a>
+                        <form asp-controller="Enrollment" asp-action="Unenroll" method="post"
+                              onsubmit="return confirm('Do you want to unenroll from this course?')">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="courseId" value="@enrollment.CourseId" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-x"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

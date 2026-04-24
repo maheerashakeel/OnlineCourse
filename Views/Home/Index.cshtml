@@ -1,0 +1,117 @@
+﻿@model List<OnlineCourse.Models.Course>
+@{
+    ViewData["Title"] = "Home";
+    var categories = ViewBag.Categories as List<OnlineCourse.Models.Category>;
+}
+
+<!-- ===== HERO SECTION ===== -->
+<div class="hero-section text-white text-center py-5 mb-5 rounded-3"
+     style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);">
+    <div class="py-4">
+        <h1 class="display-4 fw-bold mb-3">
+            <i class="bi bi-mortarboard-fill text-warning me-3"></i>
+            Learn, Grow Forward
+        </h1>
+        <p class="lead mb-4 text-light opacity-75">
+            Pakistan's #1 Online Learning Platform.<br/>
+            Expert instructors, practical courses, lifetime access.
+        </p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a asp-controller="Course" asp-action="Index"
+               class="btn btn-warning btn-lg px-5 fw-bold">
+                <i class="bi bi-play-fill me-2"></i>View Courses
+            </a>
+            @if (!User.Identity!.IsAuthenticated)
+            {
+                <a asp-controller="Account" asp-action="Register"
+                   class="btn btn-outline-light btn-lg px-5">
+                    Join for Free
+                </a>
+            }
+        </div>
+        <div class="mt-4 text-light opacity-75">
+            <span class="me-4"><i class="bi bi-people-fill me-1 text-warning"></i> 5,000+ Students</span>
+            <span class="me-4"><i class="bi bi-collection-fill me-1 text-warning"></i> 50+ Courses</span>
+            <span><i class="bi bi-star-fill me-1 text-warning"></i> 4.8 Rating</span>
+        </div>
+    </div>
+</div>
+
+<!-- ===== CATEGORIES ===== -->
+@if (categories != null && categories.Any())
+{
+    <section class="mb-5">
+        <h2 class="fw-bold mb-4">
+            <i class="bi bi-grid-fill text-primary me-2"></i>Categories
+        </h2>
+        <div class="row row-cols-2 row-cols-md-5 g-3">
+            @foreach (var cat in categories)
+            {
+                <div class="col">
+                    <a asp-controller="Course" asp-action="Index" asp-route-categoryId="@cat.Id"
+                       class="text-decoration-none">
+                        <div class="card text-center py-3 h-100 category-card">
+                            <i class="bi @cat.Icon fs-2 text-primary mb-2"></i>
+                            <small class="fw-semibold text-dark">@cat.Name</small>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<!-- ===== FEATURED COURSES ===== -->
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-star-fill text-warning me-2"></i>Featured Courses
+        </h2>
+        <a asp-controller="Course" asp-action="Index" class="btn btn-outline-primary">
+            View All <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">No featured courses available at the moment.</div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var course in Model)
+            {
+                @await Html.PartialAsync("_CourseCard", course)
+            }
+        </div>
+    }
+</section>
+
+<!-- ===== WHY US ===== -->
+<section class="py-5 bg-light rounded-3 px-4 mb-5">
+    <h2 class="fw-bold text-center mb-5">
+        <i class="bi bi-trophy-fill text-warning me-2"></i>Why Choose Us?
+    </h2>
+    <div class="row g-4 text-center">
+        <div class="col-md-3">
+            <i class="bi bi-laptop display-4 text-primary mb-3"></i>
+            <h5>Learn Online</h5>
+            <p class="text-muted small">Learn from anywhere - home, office, or on the go</p>
+        </div>
+        <div class="col-md-3">
+            <i class="bi bi-person-video2 display-4 text-success mb-3"></i>
+            <h5>Expert Instructors</h5>
+            <p class="text-muted small">Learn directly from industry professional teachers</p>
+        </div>
+        <div class="col-md-3">
+            <i class="bi bi-infinity display-4 text-warning mb-3"></i>
+            <h5>Lifetime Access</h5>
+            <p class="text-muted small">Enroll once, get lifetime access forever</p>
+        </div>
+        <div class="col-md-3">
+            <i class="bi bi-award display-4 text-danger mb-3"></i>
+            <h5>Certificate</h5>
+            <p class="text-muted small">Complete the course and earn a certificate</p>
+        </div>
+    </div>
+</section>
